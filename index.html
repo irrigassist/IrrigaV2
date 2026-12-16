@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3b3c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Daily Pump Operation</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/print.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+</head>
+<body>
+<div id="bnSheetWrap" class="sheet-wrap" aria-hidden="true"><div class="sheet-bd" data-close="1"></div><div class="sheet" id="bnSheet" role="dialog" aria-modal="true" aria-label="Details"><div class="grab" aria-hidden="true"></div><div id="bnSheetBody"></div></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="saveFail" class="toast bad" role="alert" aria-live="assertive"><span id="saveFailMsg">Not saved on this phone yet. Retrying. You can also export a backup in Settings.</span><button type="button" id="saveRetry" class="sm">Retry</button></div>
+<div id="gate" class="hide" role="dialog" aria-modal="true" aria-label="Sign in"></div>
+<header class="top"><div class="topin"><h1 id="title">Home</h1><p id="today"></p></div><button type="button" class="av hide" id="avatar" aria-label="Open profile"></button><svg class="wave" viewBox="0 0 400 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22V9c33-11 66 9 100 3s67-12 100-3 67 10 100 2 67-6 100-1v12z" style="fill:var(--bg)"/></svg></header>
+<main>
+  <div id="vHome" class="hide">
+ <p class="sub" id="hSub"></p>
+ <div class="panel hide" id="phBanner"><b class="ct">Add your phone number</b><p class="note" style="margin:0 0 10px">Without it, a forgotten PIN can only be fixed by erasing the app’s data.</p><button type="button" class="pri" data-go="profile">Add phone number</button></div>
+ <div class="panel" id="wxBox"></div>
+ <div class="cards">
+  <button type="button" class="card" data-go="report" style="--c:#0b7a8a"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/><path d="M9 13l2 2 4-4"/></svg></span><b>Fill daily report</b></button>
+  <button type="button" class="card" data-go="review" style="--c:#d98e04"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span><b>Monthly review</b></button>
+  <button type="button" class="card" data-go="util" style="--c:#4f8f2f"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 5-3 8-8 7z"/><path d="M12 15c0-3-2-5-6-5 0 4 2 6 6 5z"/></svg></span><b>Utilisation statement</b></button>
+  <button type="button" class="card" data-go="manage" style="--c:#5b6fd6"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 7 6 10a6 6 0 0 1-12 0c0-3 3-6 6-10z"/></svg></span><b>Manage schemes</b></button>
+  <button type="button" class="card" data-go="weather" style="--c:#3b82c4"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 9.5a4.25 4.25 0 0 1 .5 8.5z"/></svg></span><b>Weather log</b></button>
+  <button type="button" class="card" data-go="notes" style="--c:#c2549a"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b>Notes</b><span class="cbadge hide" id="ntBadge"></span></button>
+  <button type="button" class="card" data-go="bene" style="--c:#2f9e8f"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2A6.5 6.5 0 0 1 21.5 20"/></svg></span><b>Beneficiaries</b></button>
+ </div>
+ 
+ </div>
+ <div id="vReview" class="hide">
+ <button type="button" class="sm" data-go="home" style="margin-bottom:10px">← Back to Home</button>
+ 
+ <div class="panel">
+  <label for="rvScheme">Scheme</label><select id="rvScheme"></select>
+  <div style="margin-top:10px"><label for="rvMonth">Month</label><input type="month" id="rvMonth"></div>
+ </div>
+ <div id="rvBody"></div>
+ </div>
+ <div id="vWeather" class="hide"><button type="button" class="sm" data-go="home" style="margin-bottom:10px">← Back to Home</button><div id="wlBody"></div><span id="wlLive" class="sr" role="status" aria-live="polite"></span></div>
+ <div id="vNotes" class="hide">
+  <button type="button" class="sm" data-go="home" style="margin-bottom:10px">← Back to Home</button>
+  <div id="ntHome"><div id="ntTabs1"></div>
+   <div class="row sp" style="margin-bottom:12px"><h2 class="h2" style="margin:0" id="ntCount">Notes</h2><button type="button" class="pri sm" id="ntNew" style="padding:8px 18px">+ New note</button></div>
+   <div class="row" style="margin-bottom:12px"><div><input id="ntQ" type="search" placeholder="Search notes" aria-label="Search notes"></div><div style="flex:0 0 40%"><select id="ntF" aria-label="Filter by scheme"></select></div></div>
+   <div id="ntList"></div>
+  </div>
+  <div id="tkHome" class="hide"><div id="ntTabs2"></div>
+   <div class="row sp" style="margin-bottom:12px"><h2 class="h2" style="margin:0" id="tkCount">Tasks</h2><button type="button" class="pri sm" id="tkNew" style="padding:8px 18px">+ New task</button></div>
+   <div id="tkList"></div>
+  </div>
+  <div id="tkEdit" class="hide"></div>
+  <div id="ntEdit" class="hide"></div>
+ </div>
+ <div id="vBene" class="hide">
+  <button type="button" class="sm" data-go="home" style="margin-bottom:10px">← Back to Home</button>
+  <div id="bnHome">
+   <div class="row sp" style="margin-bottom:12px"><h2 class="h2" style="margin:0" id="bnCount">Beneficiaries</h2><button type="button" class="pri sm" id="bnNew" style="padding:8px 18px">+ Add</button></div>
+   <div class="seg" role="radiogroup" aria-label="Show" style="margin-bottom:12px"><label><input type="radio" name="bnk" value="actual" checked><span id="bnLa">Beneficiaries</span></label><label><input type="radio" name="bnk" value="petitioner"><span id="bnLp">Petitioners</span></label></div>
+   <div class="row" style="margin-bottom:12px"><div><input id="bnQ" type="search" placeholder="Search name, village, number" aria-label="Search"></div><div style="flex:0 0 40%"><select id="bnF" aria-label="Filter by scheme"></select></div></div>
+   <div id="bnList"></div>
+  </div>
+  <div id="bnEdit" class="hide"></div>
+ </div>
+ <div id="vTpl" class="hide"><div id="tpBody"></div></div>
+ <div id="vProfile" class="hide"><div id="pfBody"></div></div>
+ <div id="vSettings" class="hide"><div id="stTop"></div><div id="bkBox" style="margin-top:12px"></div><div id="stBot"></div><div id="stAcct"></div></div>
+ <div id="vUtil" class="hide">
+ 
+ <div class="panel">
+  <label for="utScheme">Scheme</label><select id="utScheme"></select>
+  <div style="margin-top:10px"><label for="utMonth">Report for the month</label><input type="month" id="utMonth"></div>
+ </div>
+ <div id="utBody"></div>
+ <p class="note" id="utMsg" aria-live="polite"></p>
+ </div>
+ <div id="vReport" class="hide">
+ 
+
+ <div class="panel">
+  <label for="scheme">Scheme</label><select id="scheme"></select>
+  <div style="margin-top:10px"><label for="point">Point (pump)</label><select id="point"></select></div>
+  <p class="note" id="info"></p>
+  <button type="button" class="sm hide" id="setupBtn" style="margin-top:10px">Set up schemes and points</button>
+  <div style="margin-top:10px"><label for="month">For the month</label><input type="month" id="month"></div>
+ </div>
+
+ <div class="stats">
+  <div class="stat"><b id="sH">0h</b><span>Total run time</span></div>
+  <div class="stat"><b id="sW">0</b><span>Water delivered (m³)</span></div>
+  <div class="stat"><b id="sR">0</b><span>Days run</span></div>
+  <div class="stat"><b id="sO">0</b><span>Days off</span></div>
+ </div>
+
+ <div class="actions" style="margin:0 0 12px">
+  <button type="button" id="autoBtn">Autofill from filled days</button>
+  <button type="button" id="undoBtn" class="hide">Undo autofill</button><button type="button" id="shufBtn" class="hide">Shuffle again</button>
+ </div>
+ <div class="panel hide" id="autoBox">
+  <b>Autofill from filled days</b>
+  
+  <div id="chips" style="margin-top:10px"></div>
+  <div class="seg" role="radiogroup" aria-label="Days to fill">
+   <label><input type="radio" name="rng" value="today" checked><span>Up to today</span></label>
+   <label><input type="radio" name="rng" value="all"><span>Whole month</span></label>
+  </div>
+  <label class="chk2" style="margin-top:14px"><input type="checkbox" id="autoShuf"> Shuffle the order of the reference days</label>
+   <div style="margin-top:12px"><label>Vary times</label><div class="seg" role="radiogroup" aria-label="Vary times"><label><input type="radio" name="avar" value="off"><span>Off</span></label><label><input type="radio" name="avar" value="small" checked><span>Small</span></label><label><input type="radio" name="avar" value="more"><span>More</span></label></div></div>
+  <div style="margin-top:12px"><label>Days to skip (optional)</label>
+   <div class="wk" id="wkBtns"><button type="button" data-wk="1" aria-pressed="false">Mon</button><button type="button" data-wk="2" aria-pressed="false">Tue</button><button type="button" data-wk="3" aria-pressed="false">Wed</button><button type="button" data-wk="4" aria-pressed="false">Thu</button><button type="button" data-wk="5" aria-pressed="false">Fri</button><button type="button" data-wk="6" aria-pressed="false">Sat</button><button type="button" data-wk="0" aria-pressed="false">Sun</button></div>
+   <div class="dg" id="skipGrid"></div>
+   <div class="seg" role="radiogroup" aria-label="Skipped days become" style="margin-top:10px"><label><input type="radio" name="skm" value="off" checked><span>Mark as off days</span></label><label><input type="radio" name="skm" value="rm"><span>Remove from sheet</span></label></div>
+   <div id="skipReasonBox" style="margin-top:10px"><label for="skipReason">Reason for off days</label><input id="skipReason" value="Off day"></div>
+  </div>
+  <p class="note" id="autoCount" aria-live="polite"></p>
+  <div class="actions"><button type="button" id="autoCancel">Cancel</button><button type="button" class="pri" id="autoGo">Autofill</button></div>
+ </div>
+
+ <div id="list"></div>
+
+ <div class="panel" id="sgBox" style="margin-top:16px"></div>
+ <div class="panel" style="margin-top:16px">
+  <b>Export to Excel or Google Sheets</b>
+  <div class="seg" role="radiogroup" aria-label="What to export" style="margin-top:10px">
+   <label><input type="radio" name="xs" value="one" checked><span>This point</span></label>
+   <label><input type="radio" name="xs" value="all"><span>All points in scheme</span></label>
+  </div>
+  <button type="button" class="pri" id="xlsxBtn" style="width:100%;margin-top:10px">Export .xlsx file</button>
+  <button type="button" id="sendDpo" style="width:100%;margin-top:8px">Send to officials</button>
+  
+ </div>
+ <div class="actions" style="margin-top:0">
+  <button type="button" id="copyBtn">Copy for Excel</button>
+  <button type="button" class="pri" id="printBtn">Print sheet</button>
+ </div>
+ <p class="note" id="msg" aria-live="polite"></p>
+</div>
+ <div id="vManage" class="hide">
+  <div id="mHome">
+   <div class="row sp" style="margin-bottom:12px"><h2 class="h2" style="margin:0" id="sCount">Schemes</h2><button type="button" class="pri sm" id="newScheme" style="padding:8px 18px">+ New scheme</button></div>
+   <p class="note" id="mMsg" aria-live="polite" style="margin:0 0 8px"></p>
+   <div id="sList"></div>
+   <details class="panel" id="impDet" style="margin-top:16px">
+    <summary style="cursor:pointer;min-height:32px"><b>Import from CSV or Excel</b></summary>
+    
+    <div class="actions" style="margin-top:0"><button type="button" class="pri" id="impPick">Choose file</button><button type="button" id="impTpl">Download template</button></div>
+    <input type="file" id="impFile" accept=".csv,.txt,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hide">
+    <label for="impText" style="margin-top:14px">Or paste CSV text</label>
+    <textarea id="impText" spellcheck="false" style="min-height:110px" placeholder="Paste CSV text with a heading row"></textarea>
+    <button type="button" id="impPaste" style="width:100%;margin-top:10px">Preview pasted text</button>
+    <div id="impBox" style="margin-top:10px"></div>
+   </details>
+  </div>
+  <div id="mEdit" class="hide"></div>
+ </div>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<g id="mf"><g fill="#f9cc1f" stroke="#d79f00" stroke-width=".4"><ellipse cy="-3.2" rx="2.1" ry="3.4"/><ellipse cy="3.2" rx="2.1" ry="3.4"/><ellipse cx="-3.2" rx="3.4" ry="2.1"/><ellipse cx="3.2" rx="3.4" ry="2.1"/></g><circle r="1.3" fill="#c98900"/><circle cx="-.4" cy="-.5" r=".5" fill="#ffe27a"/></g>
+<g id="mb"><circle r="1.7" fill="#b9c43a"/><circle cx="-.5" cy="-.5" r=".6" fill="#e3e87a"/></g>
+<g id="ml"><path d="M0 0C3-5 11-6 17-1 11 4 4 5 0 0Z" fill="#6b9a2e"/><path d="M1 0C6-1 11-1 16-1" stroke="#3f6a1d" stroke-width=".7" fill="none" stroke-linecap="round"/></g>
+<g id="mp"><ellipse rx="1.6" ry="3.2" fill="#fbd22f" stroke="#d79f00" stroke-width=".3"/></g>
+<g id="mfc"><use href="#mf"/><use href="#mf" transform="translate(7 -5) scale(.85)"/><use href="#mf" transform="translate(-6 -6) scale(.8)"/><use href="#mf" transform="translate(3 -11) scale(.7)"/><use href="#mb" transform="translate(10 2)"/><use href="#mb" transform="translate(-9 -1)"/><use href="#mb" transform="translate(0 -17)"/></g>
+<symbol id="mback" viewBox="0 0 120 140">
+<g fill="none" stroke-linecap="round"><path d="M26 138C24 112 18 92 20 66C21 48 16 34 22 14" stroke="#4c7a28" stroke-width="2.2"/><path d="M25.2 138C23.2 112 17.2 92 19.2 66C20.2 48 15.2 34 21.2 14" stroke="#86b24a" stroke-width=".7"/><path d="M38 138C42 112 48 92 46 66C45 50 54 40 58 24" stroke="#4c7a28" stroke-width="2.2"/><path d="M14 134C10 114 6 98 10 80" stroke="#4c7a28" stroke-width="2"/><path d="M20 50C26 45 31 42 36 38M20 36C14 32 10 29 6 26M46 54C52 51 58 50 64 46M45 42C42 38 40 34 38 30" stroke="#4c7a28" stroke-width="1.3"/></g>
+<use href="#ml" transform="translate(21 58) rotate(-40) scale(.9)"/><use href="#ml" transform="translate(19 42) rotate(205) scale(.8)"/><use href="#ml" transform="translate(46 60) rotate(-30) scale(.85)"/><use href="#ml" transform="translate(47 48) rotate(215) scale(.7)"/>
+<use href="#mfc" transform="translate(22 12)"/><use href="#mfc" transform="translate(58 22) scale(.9)"/><use href="#mfc" transform="translate(36 37) scale(.75)"/><use href="#mfc" transform="translate(6 25) scale(.7)"/><use href="#mfc" transform="translate(65 45) scale(.7)"/><use href="#mfc" transform="translate(37 29) scale(.55)"/>
+</symbol>
+<symbol id="mfront" viewBox="0 0 120 140">
+<use href="#ml" transform="translate(28 67) rotate(-12)"/><use href="#ml" transform="translate(16 98) rotate(190) scale(.85)"/><use href="#ml" transform="translate(40 66) rotate(-28) scale(.8)"/>
+<use href="#mfc" transform="translate(23 69) scale(.95)"/><use href="#mfc" transform="translate(11 82) scale(.7)"/><use href="#mb" transform="translate(30 74)"/>
+<use href="#mp" transform="translate(56 52) rotate(30)"/><use href="#mp" transform="translate(72 40) rotate(-20)"/><use href="#mp" transform="translate(66 62) rotate(60)"/><use href="#mp" transform="translate(4 56) rotate(70)"/><use href="#mp" transform="translate(84 58) rotate(-50)"/>
+</symbol>
+</defs></svg>
+<div class="navart back" aria-hidden="true"><svg class="ml" viewBox="0 0 120 140"><use href="#mback" width="120" height="140"/></svg><svg class="mr" viewBox="0 0 120 140"><use href="#mback" width="120" height="140"/></svg></div>
+<nav class="tabs" id="tabs" aria-label="Main"><div>
+ <button type="button" data-go="home" aria-current="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+ <button type="button" data-go="report"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Report</button>
+ <button type="button" data-go="util"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 5-3 8-8 7z"/><path d="M12 15c0-3-2-5-6-5 0 4 2 6 6 5z"/></svg>Utilisation</button>
+ <button type="button" data-go="manage"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 4 6 7 6 10a6 6 0 0 1-12 0c0-3 3-6 6-10z"/></svg>Schemes</button>
+ <button type="button" data-go="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Settings</button>
+</div></nav>
+<div class="navart front" aria-hidden="true"><svg class="ml" viewBox="0 0 120 140"><use href="#mfront" width="120" height="140"/></svg><svg class="mr" viewBox="0 0 120 140"><use href="#mfront" width="120" height="140"/></svg></div>
+
+<section id="sheet"></section>
+<section id="usheet"></section>
+
+<script src="js/core/ids.js"></script>
+<script src="js/core/policy.js"></script>
+<script src="js/config/firebase-config.js"></script>
+<script src="js/services/auth-service.js"></script>
+<script src="js/features/account/account-panel.js"></script>
+<script src="js/data/local-store.js"></script>
+<script src="js/data/repositories.js"></script>
+<script src="js/data/migrations.js"></script>
+<script src="js/data/memory-store.js"></script>
+<script src="js/data/persistence.js"></script>
+<script src="js/features/reports/calc.js"></script>
+<script src="js/data/migrate.js"></script>
+<script src="js/data/idb-store.js"></script>
+<script src="js/app.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

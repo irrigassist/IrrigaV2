@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // STAGE 1 - sign-in test only. A signed-in person may read ONLY their own staff record.
+    // Nothing can be written from the app, and everything else is denied. (Same idea as the full rules: authorisation = a staff record.)
+    match /subdivisions/{sd}/staff/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
