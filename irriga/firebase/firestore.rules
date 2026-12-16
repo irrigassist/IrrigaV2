@@ -1,0 +1,45 @@
+// DRAFT - NOT TESTED. Written without access to the Firebase emulator. Do not deploy.
+// Step 5.3 of docs/PHASE5_FIREBASE_PLAN.md turns this into tested rules (emulator test cases are listed in the plan).
+// Principle: signing in proves WHO you are; authorisation comes only from a staff record that only the AEE can write.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /subdivisions/{sd} {
+
+      function staffDoc() { return get(/databases/$(db)/documents/subdivisions/$(sd)/staff/$(request.auth.uid)).data; }
+      function isStaff()  { return request.auth != null && exists(/databases/$(db)/documents/subdivisions/$(sd)/staff/$(request.auth.uid)) && staffDoc().active == true; }
+      function isAEE()    { return isStaff() && staffDoc().role == 'AEE'; }
+      function isSO()     { return isStaff() && staffDoc().role == 'SO'; }
+      function isSA()     { return isStaff() && staffDoc().role == 'SA'; }
+
+      // Staff records: any active staff can read names and roles; ONLY the AEE writes, and nobody can create or demote an AEE here.
+      match /staff/{uid} {
+        allow read: if isStaff();
+        allow create: if isAEE() && request.resource.data.role in ['SA', 'SO'];
+        allow update: if isAEE() && resource.data.role != 'AEE' && request.resource.data.role in ['SA', 'SO'];
+        allow delete: if false;                       // deactivate (active=false) instead, to keep history
+      }
+
+      // Scheme master data: readable by all active staff (an SA must see existing schemes to avoid adding duplicates).
+      match /schemes/{schemeId} {
+        allow read: if isStaff();
+        allow create: if isAEE() && request.resource.data.verification.status == 'verified'
+                      || isSA() && request.resource.data.verification.status == 'pending' && request.resource.data.createdBy == request.auth.uid;
+        allow update: if isAEE()
+                      || isSA() && resource.data.createdBy == request.auth.uid && resource.data.verification.status in ['pending', 'returned']
+                         && request.resource.data.verification.status == 'pending';
+        allow delete: if isAEE();
+
+        match /points/{pointId} {
+          allow read: if isStaff();
+          // assignments (assignedSaUid / assignedSoUid) are AEE-only, except the provisional assignment of a creator to their own new scheme
+          allow write: if isAEE();
+        }
+      }
+
+      // TO WRITE in step 5.3: dpo records (SA writes own assigned points while draft/returned; SO moves submitted -> so_approved/returned;
+      // AEE moves so_approved -> approved/returned), utilEntries, utilReports, assignments history, auditEvents (append-only).
+      match /{document=**} { allow read, write: if false; }   // everything not listed above stays closed
+    }
+  }
+}
